@@ -85,6 +85,21 @@ the raw DB file before a version-bump wipe. New columns bump `DB_VERSION` and us
 `getColumnIndex` (returning `-1` on a missing column) rather than `getColumnIndexOrThrow`, so
 restoring an older backup after a schema change degrades gracefully instead of crashing.
 
+A Drive restore runs inside one Room transaction: `REPLACE` deletes every local session first, so
+a kill or cancellation partway through rolls back to the old history instead of leaving a partial
+one.
+
+## Where ride data lives, and what is deliberately not protected
+
+The developer holds no user data. Ride data (including the GPS track) leaves the phone only into
+the rider's own Google account: Drive backup after the rider signs in and consents, and Android's
+own backup (`allowBackup="true"`). The local Room database and `diagnostic.log` are stored
+unencrypted. This is a deliberate deviation from the platform Mobile standard's MOB-30/MOB-32
+(personal data encrypted at rest) and MOB-31 (backup excluded): a solo, single-rider app with no
+server gains little from SQLCipher against its cost in recording speed and upkeep. The residual
+risk is a lost or rooted phone, and what is read is the owner's own rides. If the app is ever
+distributed to other riders, revisit this first.
+
 ## Compose layout gotchas worth remembering
 
 - **`IntrinsicSize.Min`:** a `Text`'s `minIntrinsicWidth` assumes wrapping is fine unless

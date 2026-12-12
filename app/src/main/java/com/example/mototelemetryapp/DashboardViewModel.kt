@@ -13,6 +13,7 @@ import com.example.mototelemetryapp.data.RestoreMode
 import com.example.mototelemetryapp.data.Session
 import com.example.mototelemetryapp.data.TelemetryRecord
 import com.example.mototelemetryapp.data.restoreFromBackupFile
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -254,15 +255,27 @@ class DashboardViewModel : ViewModel() {
 
     fun renameSession(context: Context, session: Session, newName: String) {
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            db.telemetryDao().updateSession(session.copy(name = newName))
+            try {
+                val db = AppDatabase.getDatabase(context)
+                db.telemetryDao().updateSession(session.copy(name = newName))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DiagnosticLog.e("DashboardViewModel", "Rename session failed: ${e.message}", e)
+            }
         }
     }
 
     fun deleteSession(context: Context, session: Session) {
         viewModelScope.launch {
-            val db = AppDatabase.getDatabase(context)
-            db.telemetryDao().deleteSession(session)
+            try {
+                val db = AppDatabase.getDatabase(context)
+                db.telemetryDao().deleteSession(session)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DiagnosticLog.e("DashboardViewModel", "Delete session failed: ${e.message}", e)
+            }
         }
     }
 
