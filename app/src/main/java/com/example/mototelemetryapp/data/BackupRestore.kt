@@ -4,6 +4,8 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -24,34 +26,42 @@ suspend fun restoreFromBackupFile(context: Context, backupFile: File, mode: Rest
             val backupSessions = readSessions(backupDb)
             val recordsBySessionId = readRecordsBySessionId(backupDb)
 
-            val dao = AppDatabase.getDatabase(context).telemetryDao()
+            val database = AppDatabase.getDatabase(context)
+            val dao = database.telemetryDao()
 
-            if (mode == RestoreMode.REPLACE) {
-                dao.deleteAllSessions()
-            }
-
-            val existingStartTimes = if (mode == RestoreMode.MERGE) {
-                dao.getAllSessionStartTimes().toMutableSet()
-            } else {
-                mutableSetOf()
-            }
-
-            for ((oldSessionId, session) in backupSessions) {
-                if (mode == RestoreMode.MERGE && session.startTime in existingStartTimes) {
-                    continue
+            // One transaction: REPLACE deletes every local session first, so a kill or
+            // cancellation halfway through must roll back to the old history, not leave a
+            // partial one.
+            database.withTransaction {
+                if (mode == RestoreMode.REPLACE) {
+                    dao.deleteAllSessions()
                 }
 
-                val newSessionId = dao.insertSession(session.copy(id = 0))
-                existingStartTimes += session.startTime
+                val existingStartTimes = if (mode == RestoreMode.MERGE) {
+                    dao.getAllSessionStartTimes().toMutableSet()
+                } else {
+                    mutableSetOf()
+                }
 
-                val records = recordsBySessionId[oldSessionId].orEmpty()
-                    .map { it.copy(id = 0, sessionId = newSessionId) }
-                if (records.isNotEmpty()) {
-                    dao.insertRecords(records)
+                for ((oldSessionId, session) in backupSessions) {
+                    if (mode == RestoreMode.MERGE && session.startTime in existingStartTimes) {
+                        continue
+                    }
+
+                    val newSessionId = dao.insertSession(session.copy(id = 0))
+                    existingStartTimes += session.startTime
+
+                    val records = recordsBySessionId[oldSessionId].orEmpty()
+                        .map { it.copy(id = 0, sessionId = newSessionId) }
+                    if (records.isNotEmpty()) {
+                        dao.insertRecords(records)
+                    }
                 }
             }
 
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Restore failed: ${e.message}", e)
             false

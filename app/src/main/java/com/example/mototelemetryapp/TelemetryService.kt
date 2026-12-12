@@ -42,6 +42,8 @@ class TelemetryService : Service() {
 
     private val channelId = "TelemetryServiceChannel"
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Outlives onDestroy so the final session write is not cancelled with serviceScope.
+    private val finalizeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     
     // Either the real Bluetooth adapter or the debug simulator - chosen once in onCreate() so
     // everything downstream is unaware of which one it got.
@@ -668,10 +670,13 @@ class TelemetryService : Service() {
             }
         }
 
-        // Save final session data synchronously - no-ops if the grace-timeout path already
-        // finalized this ride.
+        // Save final session data off the main thread - no-ops if the grace-timeout path
+        // already finalized this ride. serviceScope is cancelled below, so this runs on its
+        // own scope; UNDISPATCHED reads currentSessionId and the odometer before the
+        // disconnect below can clear them. If the process dies before the write lands, the
+        // unfinished session is recovered on the next start.
         try {
-            runBlocking { finalizeSession() }
+            finalizeScope.launch(start = CoroutineStart.UNDISPATCHED) { finalizeSession() }
             bluetoothOBDManager?.disconnect()
             orientationManager?.stop()
             // The fused client's callback outlived the service before this - requestLocationUpdates
