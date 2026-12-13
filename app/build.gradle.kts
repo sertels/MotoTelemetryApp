@@ -114,7 +114,7 @@ dependencies {
     implementation("com.patrykandpatrick.vico:core:2.5.2")
 
     testImplementation("org.mockito:mockito-core:5.25.0")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.2.1")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:6.4.0")
 
     // Modern Identity & Credentials
     implementation("androidx.credentials:credentials:1.6.0")
