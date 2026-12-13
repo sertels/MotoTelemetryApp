@@ -9,6 +9,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # vico 3.x is only published as -next pre-releases; the app stays on 2.x until a stable 3.x.
+      - dependency-name: "com.patrykandpatrick.vico:*"
+        versions: ["3.x"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
