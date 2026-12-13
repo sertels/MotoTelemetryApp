@@ -111,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         DiagnosticLog.init(this)
         setContent {
             val context = LocalContext.current
+            val shareDiagnosticLogTitle = stringResource(R.string.share_diagnostic_log)
             val navController = rememberNavController()
             val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
             val driveSignInErrorMessage = stringResource(R.string.drive_signin_error)
@@ -747,7 +748,7 @@ class MainActivity : AppCompatActivity() {
                                     onShareDiagnosticLog = {
                                         val intent = DiagnosticLog.shareIntent(context)
                                         if (intent != null) {
-                                            context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_diagnostic_log)))
+                                            context.startActivity(Intent.createChooser(intent, shareDiagnosticLogTitle))
                                         } else {
                                             Toast.makeText(context, R.string.diagnostic_log_empty, Toast.LENGTH_SHORT).show()
                                         }
