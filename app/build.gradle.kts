@@ -18,7 +18,10 @@ val localProperties = Properties().apply {
 
 android {
     namespace = "com.example.mototelemetryapp"
-    compileSdk = 37
+    // 37.1: Compose 1.13+ requires it. targetSdk stays 37 (opts in to runtime behaviour, not APIs).
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.example.mototelemetryapp"
