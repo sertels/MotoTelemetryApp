@@ -25,4 +25,4 @@ jobs:
           java-version: 21
       # gradlew was committed from Windows without the executable bit (exit code 126).
       - run: chmod +x gradlew
-      - uses: gradle/actions/dependency-submission@v4
+      - uses: gradle/actions/dependency-submission@v5
