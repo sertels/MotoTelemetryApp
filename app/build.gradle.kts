@@ -89,7 +89,7 @@ dependencies {
     ksp("androidx.room:room-compiler:$roomVersion")
 
     // Google Maps & Navigation
-    implementation("com.google.maps.android:maps-compose:8.4.0")
+    implementation("com.google.maps.android:maps-compose:9.0.1")
     implementation("com.google.android.gms:play-services-maps:20.1.0")
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.compose.material:material-icons-extended")
