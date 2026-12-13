@@ -109,7 +109,7 @@ dependencies {
     }
 
     // Charting (Vico)
-    implementation("com.patrykandpatrick.vico:compose:2.0.0-alpha.28")
+    implementation("com.patrykandpatrick.vico:compose:3.4.0-next.2")
     implementation("com.patrykandpatrick.vico:compose-m3:2.0.0-alpha.28")
     implementation("com.patrykandpatrick.vico:core:2.5.2")
 
