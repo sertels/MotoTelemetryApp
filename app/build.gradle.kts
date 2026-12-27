@@ -123,6 +123,29 @@ dependencies {
         implementation(libs.httpclient) {
             because("Dependabot alert 1: fixed in 4.5.13")
         }
+
+        // Android Lint uses a separate tool configuration, outside the implementation graph.
+        add("androidLintTool", libs.guavaJvm) {
+            because("Dependabot alert 53: patched Guava for the Android Lint tool graph")
+        }
+        add("androidLintTool", libs.bcprov) {
+            because("Dependabot alerts 49, 50, and 54: patched Bouncy Castle for Android Lint")
+        }
+        add("androidLintTool", libs.bcpkix) {
+            because("Dependabot alert 17: patched Bouncy Castle for Android Lint")
+        }
+        add("androidLintTool", libs.jose4j) {
+            because("Dependabot alert 14: patched jose4j for Android Lint")
+        }
+        add("androidLintTool", libs.jdom) {
+            because("Dependabot alert 12: patched JDOM for Android Lint")
+        }
+        add("androidLintTool", libs.commons.lang3) {
+            because("Dependabot alert 8: patched Commons Lang for Android Lint")
+        }
+        add("androidLintTool", libs.httpclient) {
+            because("Dependabot alert 1: patched Apache HttpClient for Android Lint")
+        }
     }
 
     testImplementation("org.mockito:mockito-core:5.25.0")
