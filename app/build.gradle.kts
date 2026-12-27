@@ -124,6 +124,11 @@ dependencies {
             because("Dependabot alert 1: fixed in 4.5.13")
         }
 
+        // Room's KSP processor uses a separate host-JVM classpath from Android runtime dependencies.
+        add("ksp", libs.guavaJvm) {
+            because("Dependabot alert 53: patched Guava for the Room KSP processor graph")
+        }
+
         // Android Lint uses a separate tool configuration, outside the implementation graph.
         add("androidLintTool", libs.guavaJvm) {
             because("Dependabot alert 53: patched Guava for the Android Lint tool graph")
