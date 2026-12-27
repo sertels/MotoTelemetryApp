@@ -46,6 +46,9 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
             excludes += "META-INF/DEPENDENCIES"
+            excludes += "META-INF/LICENSE.md"
+            excludes += "META-INF/NOTICE.md"
+            excludes += "META-INF/NOTICE"
         }
     }
     compileOptions {
@@ -100,8 +103,16 @@ dependencies {
     implementation("com.google.apis:google-api-services-drive:v3-rev20240123-2.0.0")
     implementation("com.google.http-client:google-http-client-gson:2.2.1")
 
+    // Direct secure pins keep the dependency graph explicit and prevent vulnerable transitive
+    // selections from remaining in the submitted SBOM.
+    implementation(libs.bcprov)
+    implementation(libs.bcpkix)
+    implementation(libs.jose4j)
+    implementation(libs.jdom)
+    implementation(libs.commons.lang3)
+    implementation(libs.httpclient)
+
     // Keep vulnerable transitive dependencies from being selected by Google API libraries.
-    // These are constraints, not new direct dependencies.
     constraints {
         implementation(libs.guava) {
             because("Dependabot alert 53: CompactHashMap/CompactHashSet deserialization, fixed in 33.7.2")
