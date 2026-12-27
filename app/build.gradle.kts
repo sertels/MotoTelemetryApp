@@ -100,11 +100,29 @@ dependencies {
     implementation("com.google.apis:google-api-services-drive:v3-rev20240123-2.0.0")
     implementation("com.google.http-client:google-http-client-gson:2.2.1")
 
-    // Guava arrives only through the Google API libraries above. A constraint raises it past
-    // the deserialization advisory (fixed in 33.7.2) without adding a dependency of our own.
+    // Keep vulnerable transitive dependencies from being selected by Google API libraries.
+    // These are constraints, not new direct dependencies.
     constraints {
         implementation(libs.guava) {
             because("Dependabot alert 53: CompactHashMap/CompactHashSet deserialization, fixed in 33.7.2")
+        }
+        implementation(libs.bcprov) {
+            because("Dependabot alerts 49, 50, and 54: fixed in 1.85")
+        }
+        implementation(libs.bcpkix) {
+            because("Dependabot alert 17: fixed in 1.84")
+        }
+        implementation(libs.jose4j) {
+            because("Dependabot alert 14: fixed in 0.9.6")
+        }
+        implementation(libs.jdom) {
+            because("Dependabot alert 12: fixed in 2.0.6.1")
+        }
+        implementation(libs.commons.lang3) {
+            because("Dependabot alert 8: fixed in 3.18.0")
+        }
+        implementation(libs.httpclient) {
+            because("Dependabot alert 1: fixed in 4.5.13")
         }
     }
 
