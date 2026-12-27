@@ -18,7 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       # gradlew was committed from Windows without the executable bit (exit code 126).
       - run: chmod +x gradlew
       # KAND-5, MOB-60 as the platform skeleton runs them, minus detekt (not set up here yet).
