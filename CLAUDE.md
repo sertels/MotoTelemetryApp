@@ -36,6 +36,10 @@ BMW-F900-platform owners may reference.
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial> install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
+## Commit messages
+
+Do not add `Co-authored-by` trailers to commit messages unless the user explicitly requests them.
+
 This repo is normally driven from **PowerShell**, not the Bash tool. `adb.exe` lives at
 `$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe` and is not on PATH.
 
