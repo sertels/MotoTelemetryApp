@@ -2,17 +2,17 @@
 
 This project is an Android telemetry application specifically optimized for the **Voge 900DSX** (Factory Model Code: **LX900-A**, also known as **DS900X**).
 
-The application leverages the fact that this motorcycle shares the **BMW F900 architecture** and uses the **4M96001** twin-cylinder engine block (manufactured by Loncin), making it compatible with advanced BMW UDS diagnostic protocols. That same 895cc engine also powers the current-generation **BMW F800GS** (2018+, not the older 798cc Rotax-engined F800) at a lower state of tune ([87 bhp vs. the F900's 105 bhp](https://www.rideapart.com/news/721824/voge-ds900x-bmw-f900gs-platform/)), so most of this should apply there too — untested so far, but worth trying if you own one.
+The motorcycle shares BMW F900-platform architecture and uses Loncin's **4M96001** twin-cylinder engine. This is a reason to investigate related diagnostic protocols, not a guarantee of UDS compatibility: support varies by ECU and firmware. The app is tested on the Voge 900DSX; compatibility with other models is unverified.
 
-**Test vehicle dash cluster firmware:** HW `SS621-L8`, OS `SS621X11-OS-V2.3.2`, HMI `SS621X11-HMI-V4.7`, MCU SW `SS621X11-10`. Every PID/DID in `docs/confirmed_pids.md` was verified against this exact dash - a different HW/OS/HMI/MCU version on your own bike may behave differently, especially for signals not yet mapped.
+**Test vehicle dash cluster firmware:** HW `SS621-L8`, OS `SS621X11-OS-V2.3.2`, HMI `SS621X11-HMI-V4.7`, MCU SW `SS621X11-10`. The OBD/UDS tests and CAN captures in `docs/confirmed_pids.md` were collected against this exact dash; a different HW/OS/HMI/MCU version may behave differently.
 
 ## 🚀 Key Features
 
-- **Live Engine Data (OBD2):** Speed, RPM, Gear, Throttle, Front/Rear Brake Pressure, and a full engine-health grid (coolant, fuel, battery, temps, etc.) over a Bluetooth ELM327 adapter, standard PIDs and BMW/Voge UDS DIDs alike. Unavailable readings display as `--`, not a misleading zero.
-- **Physical Analysis (IMU):** Real-time Lean Angle and G-Force from the phone's sensors or the bike's own IMU, with one-tap calibration.
+- **Live Engine Data (OBD2):** Speed, RPM, Throttle, and other supported signals over a Bluetooth ELM327 adapter. The live sensor map reports which requests answer on the current connection; several manufacturer-specific requests (including gear, brake pressure, bike lean, and fuel level/rate on the reference bike) are unavailable.
+- **Physical Analysis (IMU):** Real-time Lean Angle and G-Force from the phone's sensors, with one-tap calibration. A bike-IMU source is also exposed, but it has not produced data on the reference bike.
 - **Route Tracking (GPS) & Data Logging:** Rides recorded to a local database at 5Hz with a map view of the route, independent of whether an OBD2 adapter is connected.
-- **Auto-Start & Ride Continuation:** Starts recording the moment the OBD adapter connects, and rides through a short stop (red light, fuel stop) instead of splitting into a new session.
-- **Diagnostics:** Check-engine/DTC handling, a live green/red/gray status table for every known signal, standard-PID and manufacturer-DID sweeps, a raw CAN bus monitor for reverse-engineering unmapped signals, and a gated UDS Extended Diagnostic Session probe.
+- **Auto-Start & Ride Continuation:** Optionally starts recording when the previously selected OBD adapter connects, and keeps a short stop (red light, fuel stop) inside the same ride instead of splitting it into a new session.
+- **Diagnostics:** Check-engine/DTC handling, a live green/red/gray status table for every known request, standard-PID and known-header manufacturer-DID sweeps, a passive raw CAN monitor, and a gated UDS Extended Diagnostic Session probe.
 - **Cloud Backup & Diagnostics Upload:** Ride data and diagnostic captures both push to Google Drive, so a real-world test can be reviewed remotely without connecting the phone to a computer.
 - **Multi-language:** Full English/Turkish UI.
 
@@ -72,15 +72,15 @@ You can examine the architecture and technical details of the project in the fol
 
 - [🚀 Development Walkthrough](docs/walkthrough.md) - Summary of all major subsystems and how they work.
 - [📝 Implementation Plan](docs/implementation_plan.md) - Architectural decisions and patterns used across the app.
-- [📡 Confirmed PIDs](docs/confirmed_pids.md) - Every OBD-II/UDS request verified to work on this bike, standard vs. manufacturer-specific, for anyone reverse-engineering the same BMW F900 platform.
+- [📡 OBD-II/UDS & CAN Findings](docs/confirmed_pids.md) - Confirmed responses, unsupported requests, and passive CAN observations from the reference bike.
 
 These same docs are also browsable on the [project wiki](https://github.com/sertels/MotoTelemetryApp/wiki).
 
 ## ⚠️ Important Notes
 
 - **Lean Angle:** For the most accurate measurement using phone sensors, it is recommended to mount the phone vertically and securely on the motorcycle.
-- **UDS Support:** Data like brake pressure and motorcycle lean angle are BMW/Voge-specific PIDs. The readability of this data may vary depending on the quality of your ELM327 adapter.
-- **CAN sweeps and the security-session probe are engine-off tools.** Probing unconfirmed CAN headers or opening a UDS Extended Diagnostic Session changes what the ECU responds to (or its session state) rather than just reading data — only the standard-PID scan and the raw CAN monitor are safe to run with the engine on.
+- **UDS Support:** Manufacturer-specific signal support varies by ECU and firmware. On the reference bike, the lifetime-odometer DID, gear DID, brake-pressure DIDs, bike-lean DID, and fuel-level/rate PIDs do not return usable data. Gear and odometer broadcasts found in laptop CAN captures are not yet decoded by the Android ride logger.
+- **Diagnostic safety:** The UDS Extended Diagnostic Session probe is engine-off only and requires confirmation. The standard-PID scan, default known-header DID sweep, and passive raw CAN monitor are read-only; unconfirmed headers are excluded from the default sweep.
 
 ## Contributing
 

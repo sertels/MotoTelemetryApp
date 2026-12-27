@@ -1463,9 +1463,8 @@ class BluetoothOBDManager(
         fun getPreferredDeviceAddress(context: Context): String? =
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_DEVICE_ADDRESS, null)
 
-        // Mirrors exactly what pollOnce() below requests - the confirmed, working PIDs, kept
-        // here for the Bike Info screen's reference table rather than duplicating this list
-        // in the UI layer.
+        // Catalog of normal-polling requests, including commands that may be unsupported on a
+        // particular ECU. Bike Info uses it to show each request's live response status.
         val CONFIRMED_PID_MAP = listOf(
             PidMapping("7E0", "010C", "RPM"),
             PidMapping("7E0", "010D", "Speed"),

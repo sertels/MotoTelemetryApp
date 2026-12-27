@@ -53,7 +53,7 @@ architectural patterns behind these.
     engine ECU, `7E1` ABS/IMU only — `7E2`-`7E7` are deliberately excluded since probing unconfirmed
     headers is suspected of causing a dash/start-stop hiccup on this bike).
   - `trySecuritySessionProbe()` — **explicitly risky**: sends `10 03` (UDS Extended Diagnostic
-    Session) then re-probes the two still-unmapped brake DIDs (`43FE`/`43FF`), always returns to
+    Session) then re-probes the two unmapped DIDs (`43FE`/`43FF`), always returns to
     Default Session (`10 01`) before finishing. Never auto-invoked; gated behind a UI confirmation
     dialog telling the rider to only run it with the engine off, since unlike every other query in
     this app it changes ECU session state rather than just reading.
@@ -61,8 +61,9 @@ architectural patterns behind these.
     Reads are wrapped in a timeout so a quiet bus (e.g. ignition-on/engine-off) can't hang the
     socket indefinitely; auto-restarts `ATMA` on `BUFFER FULL` until the requested duration elapses;
     throttles UI updates to every 20 frames plus a final flush so multi-minute captures don't thrash
-    the StateFlow. Used to reverse-engineer signals that aren't exposed via request/response at all
-    (e.g. lean angle, which the IMU appears to broadcast on the bus rather than answer on request).
+    the StateFlow. It helps inspect raw traffic and correlate broadcasts with known signals. Laptop
+    captures identified gear, RPM, and odometer frames; Android does not yet decode them, and lean
+    angle has not been observed on the stationary bus.
 
 ## 2. Recording & Persistence
 
@@ -103,18 +104,20 @@ architectural patterns behind these.
 
 - Bottom nav and the Home screen's Quick Access grid share the same tab order: **Panel → History →
   Analysis → Bike Info → Settings**.
-- **Home:** last-ride card, fuel level + estimated range, a service-interval countdown, today's
+- **Home:** last-ride card, fuel level + estimated range when available, a service-interval countdown, today's
   ride stats, and Start Tracking/Stop/Backup/Restore controls. The OBD status badge lists paired
   Bluetooth devices directly via `getPairedBluetoothDeviceEntries()` — a plain
   `BluetoothManager.adapter.bondedDevices` read that needs no service binding, so opening the
   device picker from Home can never accidentally trigger service creation or a navigation jump.
-- **Panel:** Speed/Gear/RPM/Throttle/Brake gauges, the lean gauge (phone or bike source, tap to
-  calibrate), and the check-engine badge.
+- **Panel:** Speed/RPM/Throttle gauges plus gear and brake readings when available, the lean gauge
+  (phone or bike source, tap to calibrate), and the check-engine badge. The bike-IMU source has not
+  produced data on the reference bike.
 - **History:** recorded routes as polylines on a Google Map, with distance/duration/average-speed
   overlay.
-- **Analysis:** session list (sparkline, stats, rename, delete) plus a detail view with four Vico
-  charts — Speed & RPM, Lean Angle, Lateral/Longitudinal G-Force, and Altitude.
-- **Bike Info:** identity card + live odometer, an engine-health stat grid, a permanent diagnostics
+- **Analysis:** session list (sparkline, stats, rename, delete) plus a detail view with four
+  hand-drawn Canvas charts — Speed & RPM, Lean Angle, Lateral/Longitudinal G-Force, and Altitude.
+- **Bike Info:** identity card + ECU odometer when available (unavailable on the reference bike),
+  an engine-health stat grid, a permanent diagnostics
   card, the live sensor-status table (`PidMapTable`, one row per `CONFIRMED_PID_MAP` entry with a
   green/red/gray status dot), the standard-PID sweep, the manufacturer DID sweep, the risky
   extended-session probe (warm-colored, its own confirmation dialog), and the CAN monitor (duration

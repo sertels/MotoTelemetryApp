@@ -12,7 +12,7 @@ Drive. See `README.md` for the full feature list and `docs/` for architecture de
 
 - `docs/walkthrough.md` — current-state summary of every subsystem.
 - `docs/implementation_plan.md` — the architectural decisions/patterns behind them, and why.
-- `docs/confirmed_pids.md` — every OBD-II/UDS request verified working on this bike.
+- `docs/confirmed_pids.md` — OBD-II/UDS response results and passive CAN findings on the reference bike.
 
 Keep these docs in sync when landing a feature/fix worth remembering — this is a public repo other
 BMW-F900-platform owners may reference.

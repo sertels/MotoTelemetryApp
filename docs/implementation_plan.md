@@ -91,14 +91,16 @@ one.
 
 ## Where ride data lives, and what is deliberately not protected
 
-The developer holds no user data. Ride data (including the GPS track) leaves the phone only into
-the rider's own Google account: Drive backup after the rider signs in and consents, and Android's
-own backup (`allowBackup="true"`). The local Room database and `diagnostic.log` are stored
-unencrypted. This is a deliberate deviation from the platform Mobile standard's MOB-30/MOB-32
-(personal data encrypted at rest) and MOB-31 (backup excluded): a solo, single-rider app with no
-server gains little from SQLCipher against its cost in recording speed and upkeep. The residual
-risk is a lost or rooted phone, and what is read is the owner's own rides. If the app is ever
-distributed to other riders, revisit this first.
+The developer holds no user data. Ride history (including the GPS track) can be copied off the
+phone through the app's explicit Google Drive backup after the rider signs in and consents.
+Android Auto Backup and device transfer are enabled for eligible app data, but the extraction rules
+exclude the Room database, pre-migration database snapshots, and diagnostic captures because they
+contain location and vehicle data. The local Room database and `diagnostic.log` are stored
+unencrypted. This deliberately leaves the local database short of the platform Mobile standard's
+MOB-30/MOB-32 (personal data encrypted at rest); ride history is excluded from Android backup.
+A solo, single-rider app with no server gains little from SQLCipher against its cost in recording
+speed and upkeep. The residual risk is a lost or rooted phone, and what is read is the owner's own
+rides. If the app is ever distributed to other riders, revisit this first.
 
 ## Compose layout gotchas worth remembering
 

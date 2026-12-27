@@ -24,8 +24,9 @@ owners on that platform are welcome.
 .\gradlew.bat connectedDebugAndroidTest # instrumented tests (needs a connected device/emulator)
 ```
 
-You'll need your own Google Maps API key (see the Setup section in `README.md`) to build at all,
-and optionally a Google Cloud OAuth setup if you're touching the Drive backup/restore feature.
+The project builds without a Google Maps API key, but map features need one at runtime (see the
+Setup section in `README.md`). A Google Cloud OAuth setup is optional unless you're changing the
+Drive backup/restore feature.
 
 ## Pull requests
 

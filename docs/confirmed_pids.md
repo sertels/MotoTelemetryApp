@@ -1,13 +1,16 @@
-# Confirmed PIDs — Voge 900DSX (LX900-A / BMW F900 platform, Loncin 4M96001 engine)
+# OBD-II/UDS & CAN Findings — Voge 900DSX (LX900-A / BMW F900 platform, Loncin 4M96001 engine)
 
-Every request in this table has been verified to return a real, correctly-decoded value on this
-bike (not just "no error") via live on-bike testing with a Bluetooth ELM327 adapter. This should
-generalize to other bikes on the same BMW F900 platform (Voge/Loncin 4M96001), though exact values
-may vary by model year/ECU revision — verify against a real ride before trusting any of it.
+This reference separates working standard OBD-II responses, manufacturer-specific requests that
+do not return usable data on the test bike, and passive CAN frames identified in laptop captures.
+It is a record of test results, not a claim that every listed request works or is implemented in
+the Android ride logger. Compatibility with other bikes on the same BMW F900 platform (including
+other Voge/Loncin 4M96001 models) is unverified; ECU and firmware revisions may differ.
 
-This is the same list the app polls (`BluetoothOBDManager.CONFIRMED_PID_MAP`), and the app's own
-Bike Info tab shows a **live** version of it — a green/red/gray dot per row for whether the last
-request on the current connection actually matched what was expected, not just a static claim.
+The app's Bike Info tab shows a **live** status table for requests in
+`BluetoothOBDManager.CONFIRMED_PID_MAP` — a green/red/gray dot per row for whether the last
+response matched what parsing expected. That request catalog includes known nonresponding requests.
+Additional probes such as `43FE`/`43FF` and the passive CAN frames below are not entries in that
+normal-polling map. The Android ride logger does not yet decode the gear/RPM/odometer broadcasts.
 
 **Headers used:** `7E0` = engine ECU (Bosch ME17.8.10), `7E1` = ABS/IMU module.
 
@@ -55,8 +58,8 @@ These follow the standard and should work on most OBD-II-compliant vehicles, not
 | 7E0    | 0101   | MIL status / stored DTC count  |
 | 7E0    | 03     | Stored DTCs (Mode 03, decoded per SAE J2012) |
 
-Manufacturer UDS DIDs (`7E1` header) are covered in Not working below — as of 2026-08-09 none of
-them have ever returned real data on this bike; see that section for how this was checked.
+Known nonresponding manufacturer-specific requests are covered below — as of 2026-08-09 none of
+the tested `7E1` DIDs have returned real data on this bike; see that section for how this was checked.
 
 ## 📡 Confirmed CAN broadcast frames (passive — no request needed)
 
@@ -101,11 +104,11 @@ idling where it could matter):
 
 ## ❌ Not working
 
-All seven rows below were listed as confirmed in an earlier pass of this doc. Cross-checked
-2026-08-09 against every real (non-simulated) ride ever recorded in the app's own database (55k+
-records going back to 2026-08-01, excluding the day's 3 known-simulated test rides) — every one of
-these columns is **exactly zero in every single real record**, never once a nonzero value, which
-the diagnostic log's failures for the same requests corroborate.
+The first seven rows are signals listed as confirmed in an earlier pass of this doc. Cross-checking
+those fields on 2026-08-09 against every real (non-simulated) ride in the app's database (55k+
+records going back to 2026-08-01, excluding that day's 3 known-simulated test rides) showed that
+each was **exactly zero in every real record**, corroborated by diagnostic-log failures. The last
+two rows are additional unmapped probes, not previously listed as confirmed.
 
 | Header | PID/DID | Signal                | Response |
 |--------|---------|------------------------|----------|
@@ -128,20 +131,22 @@ granted, `50 03`, all four still failed identically) — root cause for any row 
 Re-verified 2026-08-15 from the laptop, stationary: `2243F7`/`222503` still `7F 22 31` and all
 three `7E1` DIDs still `NO DATA`, in every state available standing still (ignition-only AND
 engine idling, protocol pre-locked via `0100`). Whatever these DIDs need, it isn't just "engine
-running" — motion is the last untested variable. Gear and odometer no longer matter here anyway:
-both are now read passively from broadcasts (see the broadcast section above).
+running" — motion is the last untested variable. Gear and odometer values have been identified in
+passive CAN broadcasts (see above), but the Android ride logger still polls the unsupported UDS
+DIDs and does not yet decode those broadcast frames.
 
 Two related open leads, not request/response PIDs so they don't fit the table above:
 
-- **Lean angle broadcast on the raw CAN bus** — `22D10D` never answers on request (see above), and
+- **Lean angle remains an open CAN question** — `22D10D` never answers on request (see above), and
   the 2026-08-15 stationary tilt tests (see the broadcast section) proved it is not broadcast while
   standing still either, engine off or idling. If it's on this bus at all it only flows in motion —
-  a riding capture is the remaining test. (Gear, which was in this same bullet list until
-  2026-08-15, IS broadcast and is now solved — ID `126`, see the broadcast section; the reason the
-  2026-08-09 shift test missed it is that unfiltered clone captures drop ~80% of frames.)
-- **A completely different channel for fuel/gear/odometer, unexplored so far** — the bike's own
-  dash shows all three despite the OBD/UDS requests above never working, so it's getting them some
-  other way. [MOTO-HUB](https://github.com/vincenzobpt/MOTO-HUB) (a screen-mirroring app for
+  a riding capture is the remaining test. Gear's broadcast is now identified as ID `126` (see
+  above), but the Android app still does not decode it; the 2026-08-09 shift test missed it because
+  unfiltered clone captures drop ~80% of frames.
+- **Fuel data source remains unexplained** — the bike's dash shows fuel level even though the
+  standard fuel-level PID returns `NO DATA`; this app has not identified its source. Gear and
+  odometer broadcasts are now identified above, though Android does not yet decode them.
+  [MOTO-HUB](https://github.com/vincenzobpt/MOTO-HUB) (a screen-mirroring app for
   Voge/CFMOTO/Zontes dashboards, unrelated project) confirms these dashboards have a **T-Box
   (telematics unit) reachable over Wi-Fi Direct**, separate from the OBD port - not something this
   app has ever tried talking to. Whether the dash also exposes anything over a direct Bluetooth
