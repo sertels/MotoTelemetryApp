@@ -95,6 +95,9 @@ architectural patterns behind these.
   `avgFuelConsumption` (L/100km over GPS distance) are now written onto the finalized session.
 - Room DB uses `fallbackToDestructiveMigration()` (dev-only) with a safety net that snapshots the
   raw DB file before a version-bump wipe.
+- Android Auto Backup and device transfer intentionally exclude the ride database, pre-migration
+  database snapshots, and diagnostic captures because they contain location and vehicle data.
+  Riders can use the app's explicit Google Drive backup/restore flow for ride-history portability.
 
 ## 3. UI / Navigation
 
