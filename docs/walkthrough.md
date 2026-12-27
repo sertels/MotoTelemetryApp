@@ -118,7 +118,8 @@ architectural patterns behind these.
   card, the live sensor-status table (`PidMapTable`, one row per `CONFIRMED_PID_MAP` entry with a
   green/red/gray status dot), the standard-PID sweep, the manufacturer DID sweep, the risky
   extended-session probe (warm-colored, its own confirmation dialog), and the CAN monitor (duration
-  picker, live frame count, share-to-text export).
+  picker, live frame count, share-to-text export). Unavailable OBD readings display as `--` rather
+  than 0, so missing data is not mistaken for a real measurement.
 - **Settings:** auto-start toggle, grace-period stepper, battery-optimization exemption status,
   diagnostic log sharing, language picker.
 

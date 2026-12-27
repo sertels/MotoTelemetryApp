@@ -8,7 +8,7 @@ The application leverages the fact that this motorcycle shares the **BMW F900 ar
 
 ## 🚀 Key Features
 
-- **Live Engine Data (OBD2):** Speed, RPM, Gear, Throttle, Front/Rear Brake Pressure, and a full engine-health grid (coolant, fuel, battery, temps, etc.) over a Bluetooth ELM327 adapter, standard PIDs and BMW/Voge UDS DIDs alike.
+- **Live Engine Data (OBD2):** Speed, RPM, Gear, Throttle, Front/Rear Brake Pressure, and a full engine-health grid (coolant, fuel, battery, temps, etc.) over a Bluetooth ELM327 adapter, standard PIDs and BMW/Voge UDS DIDs alike. Unavailable readings display as `--`, not a misleading zero.
 - **Physical Analysis (IMU):** Real-time Lean Angle and G-Force from the phone's sensors or the bike's own IMU, with one-tap calibration.
 - **Route Tracking (GPS) & Data Logging:** Rides recorded to a local database at 5Hz with a map view of the route, independent of whether an OBD2 adapter is connected.
 - **Auto-Start & Ride Continuation:** Starts recording the moment the OBD adapter connects, and rides through a short stop (red light, fuel stop) instead of splitting into a new session.

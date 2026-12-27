@@ -160,17 +160,16 @@ fun BikeInfoScreen(
         SectionLabel(stringResource(R.string.bike_info_engine_health))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val coolant = coolantC ?: 0
                 StatCard(
                     label = stringResource(R.string.bike_info_coolant),
-                    value = "$coolant",
+                    value = coolantC?.toString() ?: "--",
                     unit = "°C",
-                    hot = coolant >= COOLANT_HOT_THRESHOLD_C,
+                    hot = coolantC?.let { it >= COOLANT_HOT_THRESHOLD_C } == true,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     label = stringResource(R.string.bike_info_fuel_level),
-                    value = "${fuelLevelPct ?: 0}",
+                    value = fuelLevelPct?.toString() ?: "--",
                     unit = "%",
                     modifier = Modifier.weight(1f)
                 )
@@ -181,7 +180,7 @@ fun BikeInfoScreen(
                 } else null
                 StatCard(
                     label = stringResource(R.string.bike_info_fuel_rate),
-                    value = "%.1f".format(fuelRateLph ?: 0f),
+                    value = fuelRateLph?.let { "%.1f".format(it) } ?: "--",
                     unit = "L/h",
                     secondaryText = l100km?.let { "%.1f L/100km".format(it) },
                     modifier = Modifier.weight(1f)
@@ -196,7 +195,7 @@ fun BikeInfoScreen(
                 )
                 StatCard(
                     label = stringResource(R.string.bike_info_intake_temp),
-                    value = "${intakeTempC ?: 0}",
+                    value = intakeTempC?.toString() ?: "--",
                     unit = "°C",
                     modifier = Modifier.weight(1f)
                 )
@@ -204,13 +203,13 @@ fun BikeInfoScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard(
                     label = stringResource(R.string.bike_info_engine_load),
-                    value = "${engineLoadPct ?: 0}",
+                    value = engineLoadPct?.toString() ?: "--",
                     unit = "%",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     label = stringResource(R.string.bike_info_ambient_temp),
-                    value = "${ambientTempC ?: 0}",
+                    value = ambientTempC?.toString() ?: "--",
                     unit = "°C",
                     modifier = Modifier.weight(1f)
                 )
@@ -218,13 +217,13 @@ fun BikeInfoScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard(
                     label = stringResource(R.string.bike_info_map_pressure),
-                    value = "${mapKpa ?: 0}",
+                    value = mapKpa?.toString() ?: "--",
                     unit = "kPa",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     label = stringResource(R.string.bike_info_catalyst_temp),
-                    value = "${catalystTempB1 ?: 0}",
+                    value = catalystTempB1?.toString() ?: "--",
                     unit = "°C",
                     modifier = Modifier.weight(1f)
                 )
@@ -232,13 +231,13 @@ fun BikeInfoScreen(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatCard(
                     label = stringResource(R.string.bike_info_engine_runtime),
-                    value = formatRunTime(engineRunTimeSec ?: 0),
+                    value = engineRunTimeSec?.let(::formatRunTime) ?: "--",
                     unit = "",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     label = stringResource(R.string.bike_info_distance_mil_on),
-                    value = "${distanceMilOnKm ?: 0}",
+                    value = distanceMilOnKm?.toString() ?: "--",
                     unit = "km",
                     modifier = Modifier.weight(1f)
                 )
