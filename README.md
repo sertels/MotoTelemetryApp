@@ -21,6 +21,7 @@ Full feature list on the [wiki](https://github.com/sertels/MotoTelemetryApp/wiki
 ## 🛠 Tech Stack
 
 - **Language:** Kotlin
+- **Build:** JDK 21 — Java source/target and Kotlin `jvmTarget` are both pinned to JVM 21 (AGP's compiler currently rejects source release 25, so 21 is the ceiling)
 - **UI:** Jetpack Compose (Material 3), hand-drawn Canvas charts
 - **Architecture:** MVVM (Service → ViewModel → Compose UI, via StateFlow)
 - **Database:** Room Database

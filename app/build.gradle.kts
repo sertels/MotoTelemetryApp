@@ -50,9 +50,16 @@ android {
     }
     compileOptions {
         // 21: maps-compose 9 ships inline functions built for JVM 17 or later; CI and the
-        // Gradle daemon already run JDK 21.
+        // Gradle daemon already run JDK 21. 25 is the AGP compiler's ceiling for now
+        // ("invalid source release: 25"), so 21 is the current target.
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
+    }
+    // Keep Kotlin's jvmTarget explicitly aligned with the Java 21 bytecode target.
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        }
     }
     buildFeatures {
         compose = true
